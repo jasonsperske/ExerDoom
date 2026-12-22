@@ -1,6 +1,8 @@
 # ExerDoom
 
-DOOM for exercise equipment. You ride through each level: pedalling moves you along a route to the exit, and you fight by touching the monsters. Touch-only controls are there too.
+DOOM for exercise equipment, played by pedalling. Your cadence moves you along a route through each level, and the game steers, aims and dodges for you. Pedal fast enough and you fire at the monsters in sight; pedal harder and you get bigger guns, up to rockets with god mode. You don't need to touch the screen during a level.
+
+There is also a free mode with ordinary touch controls, for playing without the bike.
 
 ExerDoom starts from id Software's 1997 `linuxdoom-1.10` source release and runs it on Android. The first device it targets is the original Peloton Bike's tablet: Android 7.0 (API 24), 1920x1080 landscape, MediaTek MT8173. It runs on any Android 7.0+ device.
 
@@ -69,9 +71,17 @@ To test on soloton's gen 1 emulator, run `scripts/gen1-emulator.sh` in the solot
 
 ## Ride mode
 
-Each level is ridden as a tour, and the bike drives:
+Ride mode is the default. Each level is ridden as a tour, and your effort on the bike controls the game:
 
-- **Pedal to move.** Cadence sets the speed along the route: stop pedalling and you stop. Without a bike, hold **GO** instead (about 70 rpm).
+| On the bike | In the game |
+|---|---|
+| Cadence | How fast you move along the route |
+| Cadence at or above the auto-fire threshold | You fire at monsters in sight |
+| Power (cadence and resistance together) | Which weapon you hold, and god mode at the top |
+
+In detail:
+
+- **Pedal to move.** Cadence sets the speed along the route: stop pedalling and you stop. Without a bike, hold the **GO** button instead (about 71 rpm); it is hidden while a bike is connected.
 - **The route takes in the level.** In order:
   1. The nearest key you don't have yet; you pick it up by riding over it.
   2. The nearest switch or walk-over line that opens doors or moves floors elsewhere; it triggers when you reach it.
@@ -83,16 +93,16 @@ Each level is ridden as a tour, and the bike drives:
   - Lifts lower as you reach them.
   - If the exit still can't be reached once nothing is left to do, doors and floors on the route are opened and moved for you (a key on a ledge just out of reach, say). The readout shows the next objective: TO RED KEY, TO SWITCH, TO EXIT and so on.
 - **You face the nearest monster you can see** and strafe, so you keep following the route while it is in your sights. With nothing in sight, you face along the route.
-- **Hold a finger on a monster to fire at it.** That also makes it your target until it dies or you let go.
-- **Pedal fast enough and you fire on your own.** At or above the auto-fire cadence, you fire at the nearest monster in sight as soon as you're facing it, with the same rule for rockets.
+- **Pedal fast enough to fire.** At or above the auto-fire cadence, you fire at the nearest monster in sight as soon as you're roughly facing it. Below it, you hold fire. The rocket and barrel rules below still apply.
   - The cadence defaults by skill: 45 rpm on I'm Too Young To Die, then 55, 65 (Hurt Me Plenty), 75, and 85 on Nightmare.
-  - Cadence is taken from the bike's smoothed pace; GO counts as about 71 rpm.
+  - Cadence is taken from the bike's smoothed pace. GO counts as about 71 rpm, enough to fire on the first three skill levels but not on Ultra-Violence or Nightmare.
   - Set your own with `adb shell am start -n dev.exerdoom.app/.DoomActivity --ef autofire_rpm 70`. It's remembered; `0` returns to the default.
   - The readout shows AUTOFIRE ON, or the cadence needed.
+  - Touch is an optional extra: hold a finger on a monster to make it your target and fire at it at any cadence, until it dies or you let go.
 - **Pedal power picks your weapon.** Power runs from 0 to 100%: `speed x (0.4 + 0.6 x resistance)`, where speed is pace over 4.5 m/s (about 105 rpm), capped at 1.
   - Power is split evenly across the game's weapons, weakest first: pistol, shotgun, super shotgun (DOOM II), chaingun, rocket launcher, then plasma rifle and BFG (not in shareware). In shareware, under 25% is the pistol and 75% or more is rockets.
   - You get the weapon whether or not you have picked it up. Stop pedalling and you're down to the pistol.
-  - Without a bike, GO counts as 3 m/s at half resistance: 47%, the shotgun.
+  - Without a bike, GO counts as 3 m/s at half resistance: 47%, which is the shotgun in shareware and the chaingun in the full games.
   - The left edge shows cadence, resistance, power and the weapon.
 - **Rocket power gives god mode.** Pedalling hard enough for the rocket launcher (or a stronger weapon) also turns on god mode; it turns off again once power drops back out of the rocket band. In shareware that takes about 107 rpm at 65% resistance, or 100 rpm at 74%. While god mode is on, splash damage no longer matters, so the two rules below are dropped.
 - **Rockets only when they can't hurt you.** The launcher is used, and fires, only at a target at least 256 units away with no monster within 192 units of you. Otherwise the next weapon down is used, and rockets come back once there is 64 units more room.
@@ -103,9 +113,9 @@ Each level is ridden as a tour, and the bike drives:
   - The route leads to the bosses.
   - Once you can see one, you circle the nearest at 320–640 units, in whichever direction is clear, favouring directions with room to keep going (up to 256 units) so you aren't pinned in a corner. You sidestep any shot that would pass within 80 units in the next 40 tics.
   - You keep away from every boss nearer than 320 units, not only the one you circle, and hardest from one within 160 units, close enough to claw. Riding a route on a boss level also steers clear of a boss within 160 units.
-  - You keep the boss in front of you, so hold a finger on it as you pass.
+  - You keep the boss in front of you and fire at it while you're at the auto-fire cadence and it is in sight.
   - When the bosses are dead and their walls (tag 666) have lowered, a new route takes you on. On E1M8 that is up the stairs to the teleporter, into the room that ends the episode.
-- **FREE** switches to the touch controls below; **RIDE** switches back. If no route to the exit can be found, the touch controls are used.
+- **FREE** switches to the [touch controls](#controls); **RIDE** switches back. If no route to the exit can be found, the touch controls are used.
 - When you die, touch the screen to restart.
 - **Between levels** the stats screen moves on by itself 8 seconds after its counts finish, then the "Entering" screen moves on after 4 seconds as usual. USE skips either one.
 - **At the end of an episode**, after the closing text, a totals screen shows the distance pedalled, time pedalling, average speed and resistance, kills, secrets, and levels played. Press USE to go on to the episode's end picture. Totals start afresh whenever a game starts, so loading a saved game also starts them afresh.
@@ -133,7 +143,11 @@ adb shell am start -n dev.exerdoom.app/dev.soloton.bike.BikeDiagnosticsActivity
 
 ## Controls
 
-All controls sit in the black strips beside the 4:3 game (240 px each on the bike), so they barely cover it. In free mode (or ride mode's MENU and MAP; weapons are picked by pedal power there):
+The on-screen buttons sit in the black strips beside the 4:3 game (240 px each on the bike), so they barely cover it.
+
+**In ride mode** the bike does the work, and the only buttons are in the left strip: MENU, MAP, FREE (switches to free mode) and, with no bike connected, GO. The bike readout is there too.
+
+**In free mode and in menus:**
 
 | Control | In the game | In menus |
 |---|---|---|
@@ -141,7 +155,8 @@ All controls sit in the black strips beside the 4:3 game (240 px each on the bik
 | Drag on the game | Turn | |
 | FIRE (bottom of the right strip) | Fire; drag on it to turn while firing | OK (Enter); also answers "yes" in prompts |
 | USE (above FIRE) | Open doors, press switches | BACK |
-| MENU / MAP (top of the left strip) | Esc / automap | Esc |
+| MENU / MAP (top of the left strip) | Esc / automap | Esc (MAP is hidden) |
+| RIDE (left strip, below MAP) | Back to ride mode | hidden |
 | The face in the status bar | Opens the menu (in ride mode too) | |
 | 1-7 (top of the right strip) | Weapons | hidden |
 
@@ -161,7 +176,7 @@ Leaving the app pauses the game and opens the menu, so you never come back mid-f
 | `i_music_android.c` | Music: converts each song's MUS lump to a standard MIDI file (MIDI lumps from PWADs pass through) in the app's files folder; `MusicPlayer.kt` plays it, looping, with Android's built-in MIDI synthesiser (`MediaPlayer`). It follows the menu's music volume and pauses with the game and when the app is in the background |
 | `i_system_android.c` | Timer that ignores time spent paused, 32 MB zone heap, `I_Error`/`I_Quit` call back to Kotlin |
 | `i_net_android.c` | Single player only |
-| `ride.c` | Ride mode: route planning, steering, targeting, doors and lifts, weapon choice, unlimited ammo |
+| `ride.c` | Ride mode: route planning, steering, targeting, auto-fire, dodging, doors and lifts, weapon choice, god mode, unlimited ammo, episode totals |
 
 Changes to the engine sources in `linuxdoom-1.10/`:
 
