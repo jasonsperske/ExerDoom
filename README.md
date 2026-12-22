@@ -195,6 +195,10 @@ scripts/sync-bike-lib.sh ~/dev/soloton origin/main
 ./gradlew :libs:bike-core:test :app:assembleDebug
 ```
 
+## Tested on a real bike
+
+ExerDoom has been played on a real bike to completion on I'm Too Young To Die, the easiest skill level, and up to E1M7 on Hurt Me Plenty, the default.
+
 ## Not done yet
 
 - OPL (Sound Blaster) music: Android's General MIDI synthesiser sounds different from DOOM's original FM music
@@ -203,4 +207,4 @@ scripts/sync-bike-lib.sh ~/dev/soloton origin/main
 - `-iwad` and other WAD names
 - On-screen keyboard for save names
 - Release signing (release builds use the debug key)
-- Testing on a real bike: so far it has only run on the gen 1 emulator (x86_64, software rendering)
+- Playing past E1M7 on Hurt Me Plenty, or on the harder skill levels, on a real bike
